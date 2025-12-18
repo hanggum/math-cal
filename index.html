@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>달력 학습지 생성기</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .control-panel {
+            max-width: 210mm;
+            margin: 0 auto 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-panel h1 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-difficulty {
+            padding: 8px 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-right: 8px;
+        }
+
+        .btn-difficulty:hover {
+            background: #f5f5f5;
+        }
+
+        .btn-difficulty.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .worksheet-list {
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .worksheet-list h3 {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .worksheet-item {
+            padding: 6px 10px;
+            background: white;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .worksheet-item:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+        }
+
+        .worksheet-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .worksheet {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: white;
+            padding: 8mm 12mm;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        .worksheet-header {
+            text-align: center;
+            margin-bottom: 3px;
+            padding-bottom: 4px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .worksheet-title {
+            font-size: 1.0rem;
+            color: #333;
+            margin-bottom: 3px;
+            font-weight: 700;
+        }
+
+        .student-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 3px;
+            padding: 0 20px;
+            font-size: 0.75rem;
+        }
+
+        .worksheet-info {
+            display: flex;
+            justify-content: center;
+            margin-top: 3px;
+            font-size: 0.6rem;
+            color: #666;
+        }
+
+        .problem {
+            margin-bottom: 4px;
+            background: #fafafa;
+            padding: 4px 6px;
+            border-radius: 4px;
+            border-left: 2px solid #667eea;
+            page-break-inside: avoid;
+        }
+
+        .problem-number {
+            display: inline;
+            font-size: 0.75rem;
+            color: #667eea;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .problem-content {
+            display: inline;
+            font-size: 0.68rem;
+            line-height: 1.25;
+            color: #333;
+        }
+
+        .blank-line {
+            display: inline-block;
+            min-width: 30px;
+            border-bottom: 1px solid #333;
+            margin: 0 2px;
+        }
+
+        .calendar-container {
+            margin: 2px 0;
+        }
+
+        .calendar {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2px 0;
+            font-size: 0.58rem;
+        }
+
+        .calendar th {
+            background: #f5f5f5;
+            padding: 1px 1px;
+            text-align: center;
+            font-weight: 700;
+            border: 1px solid #ddd;
+            font-size: 0.56rem;
+        }
+
+        .calendar th.sunday {
+            color: #dc3545;
+        }
+
+        .calendar th.saturday {
+            color: #007bff;
+        }
+
+        .calendar td {
+            border: 1px solid #ddd;
+            padding: 1px 1px;
+            text-align: center;
+            height: 13px;
+            vertical-align: middle;
+            font-size: 0.6rem;
+        }
+
+        .calendar td.sunday {
+            color: #dc3545;
+        }
+
+        .calendar td.saturday {
+            color: #007bff;
+        }
+
+        .calendar td.highlight {
+            background: #fff3cd;
+            font-weight: 700;
+        }
+
+        .calendar td.special {
+            background: #d4edda;
+            font-weight: 700;
+        }
+
+        .calendar td.empty {
+            background: #f9f9f9;
+        }
+
+        .answer-box {
+            margin-top: 2px;
+            padding: 3px 5px;
+            border: 1px solid #e0e0e0;
+            border-radius: 3px;
+            min-height: 16px;
+            background: white;
+        }
+
+        .answer-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            margin-right: 3px;
+            font-size: 0.58rem;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .control-panel {
+                display: none;
+            }
+
+            .worksheet {
+                max-width: 100%;
+                box-shadow: none;
+                padding: 5mm 8mm;
+                border-radius: 0;
+            }
+
+            .problem {
+                margin-bottom: 3px;
+            }
+
+            @page {
+                size: A4 portrait;
+                margin: 5mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="control-panel">
+        <h1>📅 달력 학습지 생성기</h1>
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="generateNewWorksheet()">🎲 새 문제 생성</button>
+            <button class="btn btn-secondary" onclick="window.print()">🖨️ 인쇄하기</button>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: 600; margin-right: 10px; color: #333;">난이도:</label>
+            <button class="btn-difficulty" data-level="easy" onclick="setDifficulty('easy')">📚 쉬움 (보충)</button>
+            <button class="btn-difficulty active" data-level="normal" onclick="setDifficulty('normal')">📖 보통</button>
+            <button class="btn-difficulty" data-level="hard" onclick="setDifficulty('hard')">🎓 어려움 (심화)</button>
+        </div>
+        <div class="worksheet-list">
+            <h3>생성된 문제 목록</h3>
+            <div id="worksheetList"></div>
+        </div>
+    </div>
+    <div id="worksheet" class="worksheet"></div>
+    <script>
+        let worksheets = [];
+        let currentWorksheetIndex = -1;
+        let difficulty = 'normal';
+
+        function setDifficulty(level) {
+            difficulty = level;
+            document.querySelectorAll('.btn-difficulty').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.level === level);
+            });
+        }
+
+        function generateCalendarData(year, month) {
+            const firstDay = new Date(year, month - 1, 1);
+            const lastDay = new Date(year, month, 0);
+            return { year, month, daysInMonth: lastDay.getDate(), startDayOfWeek: firstDay.getDay() };
+        }
+
+        function createCalendarHTML(calendarData, highlightDates = [], specialDates = [], showDates = null) {
+            const { year, month, daysInMonth, startDayOfWeek } = calendarData;
+            const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+            let html = '<div class="calendar-container"><table class="calendar"><thead><tr>';
+            dayNames.forEach((day, index) => {
+                const className = index === 0 ? 'sunday' : index === 6 ? 'saturday' : '';
+                html += `<th class="${className}">${day}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            let dayCounter = 1;
+            for (let week = 0; week < Math.ceil((daysInMonth + startDayOfWeek) / 7); week++) {
+                html += '<tr>';
+                for (let day = 0; day < 7; day++) {
+                    if ((week === 0 && day < startDayOfWeek) || dayCounter > daysInMonth) {
+                        html += '<td class="empty"></td>';
+                    } else {
+                        let className = '';
+                        if (day === 0) className += 'sunday ';
+                        if (day === 6) className += 'saturday ';
+                        if (highlightDates.includes(dayCounter)) className += 'highlight ';
+                        if (specialDates.includes(dayCounter)) className += 'special ';
+                        const content = showDates ? (showDates.includes(dayCounter) ? dayCounter : '') : dayCounter;
+                        html += `<td class="${className}">${content}</td>`;
+                        dayCounter++;
+                    }
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table></div>';
+            return html;
+        }
+
+        function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function getRandomYear() { return randomInt(2020, 2030); }
+        function getRandomMonth() { return randomInt(1, 12); }
+
+        function generateProblems() {
+            const year = getRandomYear();
+            const month = getRandomMonth();
+            let month2 = getRandomMonth();
+            while (month2 === month) { month2 = getRandomMonth(); }
+
+            const calendarData = generateCalendarData(year, month);
+            const calendarData2 = generateCalendarData(year, month2);
+
+            if (difficulty === 'easy') {
+                return generateEasyProblems(calendarData, calendarData2, year, month, month2);
+            } else if (difficulty === 'hard') {
+                return generateHardProblems(calendarData, calendarData2, year, month, month2);
+            } else {
+                return generateNormalProblems(calendarData, calendarData2, year, month, month2);
+            }
+        }
+
+        function generateEasyProblems(calendarData, calendarData2, year, month, month2) {
+            const problems = [];
+            const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+            problems.push({ content: `□ 안에 알맞은 수를 써 보세요. (1) 1주일 = <span class="blank-line"></span>일 (2) 1년 = <span class="blank-line"></span>개월` });
+
+            const calendarHTML = createCalendarHTML(calendarData);
+            problems.push({ content: `[2~6] 아래의 ${month}월 달력을 보고 물음에 답하세요. ${calendarHTML}`, noNumber: true });
+            problems.push({ content: `${month}월 1일은 무슨 요일인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:60px;"></span></div>` });
+            problems.push({ content: `이번 달은 모두 며칠까지 있나요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>일</div>` });
+            problems.push({ content: `${dayNames[randomInt(0, 6)]}은 모두 몇 번 있나요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>번</div>` });
+            problems.push({ content: `${month}월 마지막 날은 무슨 요일인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:60px;"></span></div>` });
+
+            const calendarHTML2 = createCalendarHTML(calendarData2);
+            problems.push({ content: `[7~10] 아래의 ${month2}월 달력을 보고 물음에 답하세요. ${calendarHTML2}`, noNumber: true });
+
+            problems.push({ content: `${month2}월 10일은 무슨 요일인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:60px;"></span></div>` });
+            problems.push({ content: `${dayNames[0]}은 모두 몇 번 있나요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>번</div>` });
+
+            const start1 = 1;
+            const end1 = 7;
+            problems.push({ content: `${month}월 ${start1}일부터 ${month}월 ${end1}일까지는 며칠인가요?<div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>일</div>` });
+            problems.push({ content: `${month}월 5일로부터 1주일 후는 며칠인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:23px;"></span>월 <span class="blank-line" style="min-width:23px;"></span>일</div>` });
+
+            return { problems, year, month, difficulty: 'easy' };
+        }
+
+        function generateNormalProblems(calendarData, calendarData2, year, month, month2) {
+            const problems = [];
+            const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+            const weeks = randomInt(2, 5);
+            const yearsConvert = randomInt(2, 4);
+            problems.push({ content: `□ 안에 알맞은 수를 써 보세요. (1) ${weeks}주일 = <span class="blank-line"></span>일 (2) ${yearsConvert}년 = <span class="blank-line"></span>개월` });
+
+            const highlightDay = randomInt(1, 7);
+            const specialDay = randomInt(8, 14);
+            const holidays = [{ name: '한글날' }, { name: '어린이날' }, { name: '광복절' }];
+            const holiday = holidays[randomInt(0, holidays.length - 1)];
+            const calendarHTML = createCalendarHTML(calendarData, [highlightDay], [specialDay]);
+            problems.push({ content: `[2~5] 아래의 ${month}월 달력을 보고 물음에 답하세요. ${calendarHTML}`, noNumber: true });
+
+            problems.push({ content: `${month}월 ${randomInt(15, 25)}일은 무슨 요일인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:60px;"></span></div>` });
+            problems.push({ content: `달력을 보고 지호와 재은이의 생일을 써 보세요.<div class="answer-box"><p style="font-size:0.65rem;">지호: ${holiday.name} 1주일 후 = <span class="blank-line"></span>월 <span class="blank-line"></span>일</p><p style="margin-top:2px;font-size:0.65rem;">재은: ${month}월 마지막 날 = <span class="blank-line"></span>월 <span class="blank-line"></span>일</p></div>` });
+            problems.push({ content: `${dayNames[randomInt(0, 6)]}은 모두 몇 번 있나요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>번</div>` });
+
+            const start1 = randomInt(10, 19);
+            const end1 = randomInt(start1 + 5, Math.min(start1 + 12, calendarData.daysInMonth));
+            problems.push({ content: `사랑이는 ${month}월 ${start1}일부터 ${month}월 ${end1}일까지 여행을 갑니다. 기간은 며칠인가요?<div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>일</div>` });
+
+            const showDates = [];
+            for (let i = 1; i <= calendarData2.daysInMonth; i++) {
+                if (randomInt(1, 10) > 5) showDates.push(i);
+            }
+            const highlightDay2 = randomInt(1, 7);
+            const specialDay2 = randomInt(8, 14);
+            const incompleteCalendar = createCalendarHTML(calendarData2, [highlightDay2], [specialDay2], showDates);
+            problems.push({ content: `[6~9] 아래의 ${month2}월 달력의 빈 칸을 채우고 물음에 답하세요. ${incompleteCalendar}`, noNumber: true });
+
+            problems.push({ content: `${month2}월 ${randomInt(12, 22)}일은 무슨 요일인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:60px;"></span></div>` });
+            problems.push({ content: `${dayNames[randomInt(0, 6)]}은 모두 몇 번 있나요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>번</div>` });
+            problems.push({ content: `이번 달은 모두 며칠까지 있나요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>일</div>` });
+
+            const weeksLater = randomInt(2, 4);
+            const startDate2 = randomInt(5, 12);
+            problems.push({ content: `${month}월 ${startDate2}일로부터 ${weeksLater}주일 후는 며칠인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:23px;"></span>월 <span class="blank-line" style="min-width:23px;"></span>일</div>` });
+
+            const nextMonth = month === 12 ? 1 : month + 1;
+            const startDate3 = randomInt(calendarData.daysInMonth - 5, calendarData.daysInMonth - 2);
+            const endDate3 = randomInt(5, 10);
+            problems.push({ content: `민수는 ${month}월 ${startDate3}일부터 ${nextMonth}월 ${endDate3}일까지 캠프에 참가합니다. 캠프 기간은 며칠인가요?<div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>일</div>` });
+
+            return { problems, year, month, difficulty: 'normal' };
+        }
+
+        function generateHardProblems(calendarData, calendarData2, year, month, month2) {
+            const problems = [];
+            const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+            const days = randomInt(14, 30);
+            const months = randomInt(18, 36);
+            problems.push({ content: `□ 안에 알맞은 수를 써 보세요. (1) ${days}일 = <span class="blank-line"></span>주일 <span class="blank-line"></span>일 (2) ${months}개월 = <span class="blank-line"></span>년 <span class="blank-line"></span>개월` });
+
+            const highlightDay = randomInt(1, 7);
+            const specialDay = randomInt(8, 14);
+            const calendarHTML = createCalendarHTML(calendarData, [highlightDay], [specialDay]);
+            problems.push({ content: `[2~5] 아래의 ${month}월 달력을 보고 물음에 답하세요. ${calendarHTML}`, noNumber: true });
+
+            const findDay = randomInt(15, 25);
+            problems.push({ content: `${month}월 ${findDay}일로부터 ${randomInt(3, 5)}주일 후는 무슨 요일인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:60px;"></span></div>` });
+            problems.push({ content: `${month}월에 ${dayNames[randomInt(0, 6)]}이 ${randomInt(4, 5)}번째로 나오는 날은 며칠인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>일</div>` });
+
+            const nextMonth = month === 12 ? 1 : month + 1;
+            const startDate1 = randomInt(calendarData.daysInMonth - 10, calendarData.daysInMonth - 3);
+            const endDate1 = randomInt(10, 20);
+            problems.push({ content: `${month}월 ${startDate1}일부터 ${nextMonth}월 ${endDate1}일까지는 며칠인가요?<div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:45px;"></span>일</div>` });
+
+            const showDates = [];
+            for (let i = 1; i <= calendarData2.daysInMonth; i++) {
+                if (randomInt(1, 10) > 4) showDates.push(i);
+            }
+            const highlightDay2 = randomInt(1, 7);
+            const specialDay2 = randomInt(8, 14);
+            const incompleteCalendar = createCalendarHTML(calendarData2, [highlightDay2], [specialDay2], showDates);
+            problems.push({ content: `[6~10] 아래의 ${month2}월 달력의 빈 칸을 채우고 물음에 답하세요. ${incompleteCalendar}`, noNumber: true });
+
+            problems.push({ content: `${month2}월의 마지막 ${dayNames[randomInt(0, 6)]}은 며칠인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:60px;"></span>일</div>` });
+            problems.push({ content: `${month2}월 ${randomInt(3, 7)}일로부터 ${randomInt(25, 35)}일 후는 며칠인가요? <div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:23px;"></span>월 <span class="blank-line" style="min-width:23px;"></span>일</div>` });
+
+            const start3 = randomInt(15, 20);
+            const period = randomInt(3, 5) * 7;
+            problems.push({ content: `${month}월 ${start3}일로부터 매주 같은 요일마다 모임이 있습니다. ${period}일 후의 모임은 몇 월 며칠인가요?<div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:23px;"></span>월 <span class="blank-line" style="min-width:23px;"></span>일</div>` });
+
+            const twoMonthsLater = month + 2 > 12 ? month + 2 - 12 : month + 2;
+            problems.push({ content: `${month}월로부터 2개월 후는 몇 월입니까? 그 달은 며칠까지 있나요?<div class="answer-box"><span class="answer-label">답</span> <span class="blank-line" style="min-width:23px;"></span>월 <span class="blank-line" style="min-width:23px;"></span>일</div>` });
+
+            return { problems, year, month, difficulty: 'hard' };
+        }
+
+        function renderWorksheet(data) {
+            const { problems, year, month, createdAt } = data;
+            const dateStr = new Date(createdAt).toLocaleString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            let html = `<div class="worksheet-header">
+        <h2 class="worksheet-title">달력 학습지</h2>
+        <div class="student-info">
+            <span>__번</span>
+            <span>이름 : ____________________</span>
+        </div>
+        <div class="worksheet-info">
+            <span>생성: ${dateStr}</span>
+        </div>
+    </div>`;
+            let problemNumber = 1;
+            problems.forEach(problem => {
+                const numberHTML = problem.noNumber ? '' : `<div class="problem-number">${problemNumber}. </div>`;
+                if (!problem.noNumber) problemNumber++;
+                html += `<div class="problem">${numberHTML}<div class="problem-content">${problem.content}</div></div>`;
+            });
+            document.getElementById('worksheet').innerHTML = html;
+        }
+
+        function updateWorksheetList() {
+            const listEl = document.getElementById('worksheetList');
+            if (worksheets.length === 0) {
+                listEl.innerHTML = '<p style="color:#999;font-size:0.8rem;">아직 생성된 문제가 없습니다.</p>';
+                return;
+            }
+            listEl.innerHTML = worksheets.map((ws, index) => {
+                const dateStr = new Date(ws.createdAt).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const diffLabel = ws.difficulty === 'easy' ? '쉬움' : ws.difficulty === 'hard' ? '어려움' : '보통';
+                return `<div class="worksheet-item ${index === currentWorksheetIndex ? 'active' : ''}" onclick="loadWorksheet(${index})"><span>#${index + 1} [${diffLabel}] ${ws.month}월</span><span>${dateStr}</span></div>`;
+            }).join('');
+        }
+
+        function generateNewWorksheet() {
+            const data = generateProblems();
+            data.createdAt = new Date().getTime();
+            worksheets.push(data);
+            currentWorksheetIndex = worksheets.length - 1;
+            renderWorksheet(data);
+            updateWorksheetList();
+        }
+
+        function loadWorksheet(index) {
+            currentWorksheetIndex = index;
+            renderWorksheet(worksheets[index]);
+            updateWorksheetList();
+        }
+
+        window.addEventListener('load', () => { generateNewWorksheet(); });
+    </script>
+</body>
+
+</html>
